@@ -10,7 +10,7 @@ function ak_upload_error_text($kod) {
     switch ((int)$kod) {
         case UPLOAD_ERR_OK:         return '';
         case UPLOAD_ERR_INI_SIZE:
-        case UPLOAD_ERR_FORM_SIZE:  return 'Fotografija je prevelika za poslužitelj. Pošalji manju od 8 MB.';
+        case UPLOAD_ERR_FORM_SIZE:  return 'Fotografija je prevelika za poslužitelj. Najveća dopuštena je ' . ini_get('upload_max_filesize') . '. Pošalji manju.';
         case UPLOAD_ERR_PARTIAL:    return 'Slanje fotografije je prekinuto. Pokušaj ponovno.';
         case UPLOAD_ERR_NO_FILE:    return 'Nije odabrana nijedna fotografija.';
         case UPLOAD_ERR_NO_TMP_DIR: return 'Poslužitelj nema mapu za privremene datoteke. Javi se Antoniju.';

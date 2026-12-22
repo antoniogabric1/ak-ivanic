@@ -12,6 +12,20 @@
 </IfModule>
 # END cPanel-generated php ini directives, do not edit
 
+# --- Veće fotografije u adminu (zadano na hostingu je premalo) ---
+<IfModule lsapi_module>
+   php_value upload_max_filesize 16M
+   php_value post_max_size 20M
+   php_value max_execution_time 120
+   php_value memory_limit 256M
+</IfModule>
+<IfModule php8_module>
+   php_value upload_max_filesize 16M
+   php_value post_max_size 20M
+   php_value max_execution_time 120
+   php_value memory_limit 256M
+</IfModule>
+
 DirectoryIndex index.php index.html
 Options -Indexes
 

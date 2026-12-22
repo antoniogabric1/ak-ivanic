@@ -16,7 +16,23 @@ define('AK_TRY_FILE',   AK_DATA . '/prijave.json');
 define('AK_UPLOAD_DIR', AK_ROOT . '/slike/vijesti');
 define('AK_UPLOAD_REL', 'slike/vijesti');
 define('AK_SITE',       'https://ak-ivanic-grad.hr');
-define('AK_MAX_UPLOAD', 8 * 1024 * 1024);   // 8 MB
+// Najveća fotografija: 8 MB, ali nikad više od onoga što poslužitelj dopušta.
+function ak_ini_bytes($v) {
+    $v = trim((string)$v);
+    if ($v === '') return 0;
+    $zadnji = strtolower($v[strlen($v) - 1]);
+    $broj = (int)$v;
+    if ($zadnji === 'g') $broj *= 1024 * 1024 * 1024;
+    elseif ($zadnji === 'm') $broj *= 1024 * 1024;
+    elseif ($zadnji === 'k') $broj *= 1024;
+    return $broj;
+}
+$ak_limit = 8 * 1024 * 1024;
+foreach (array('upload_max_filesize', 'post_max_size') as $ak_kljuc) {
+    $ak_b = ak_ini_bytes(ini_get($ak_kljuc));
+    if ($ak_b > 0 && $ak_b < $ak_limit) $ak_limit = $ak_b;
+}
+define('AK_MAX_UPLOAD', $ak_limit);
 define('AK_MAX_WIDTH',  1600);              // šira slika se smanjuje na ovo
 
 /* ------------------------------------------------------------------ */
