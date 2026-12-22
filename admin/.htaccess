@@ -1,0 +1,4 @@
+# Admin ne smije završiti u tražilicama.
+<IfModule mod_headers.c>
+  Header set X-Robots-Tag "noindex, nofollow"
+</IfModule>

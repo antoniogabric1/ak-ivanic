@@ -1,0 +1,6 @@
+# Vijesti i zaštićena lozinka nisu dostupni preko preglednika.
+Require all denied
+<IfModule !mod_authz_core.c>
+  Order allow,deny
+  Deny from all
+</IfModule>

@@ -1,21 +1,56 @@
+<?php
+/* Pojedinačna vijest. Poziva se preko vijest-<slug>.html (vidi .htaccess). */
+require __DIR__ . '/inc/bootstrap.php';
+
+$slug = isset($_GET['slug']) ? (string)$_GET['slug'] : '';
+$slug = preg_replace('~[^a-z0-9\-]~', '', strtolower($slug));
+
+$v = ($slug !== '') ? ak_news_find($slug) : null;
+$skica = false;
+if ($v !== null && !$v['objavljeno']) {
+    if (ak_is_admin()) { $skica = true; }   // prijavljeni urednik smije vidjeti skicu
+    else { $v = null; }
+}
+
+if ($v === null) {
+    http_response_code(404);
+    $naslov   = 'Vijest nije pronađena';
+    $opis     = 'Tražena vijest ne postoji ili je uklonjena.';
+    $kanonski = ak_url('vijesti.html');
+    $og_slika = ak_url('slike/og-slika.jpg');
+    $og_opis  = $opis;
+    $noindex  = true;
+} else {
+    $naslov   = $v['naslov'];
+    $opis     = ak_opis($v);
+    $kanonski = ak_url(ak_news_link($v));
+    $og_opis  = trim((string)$v['og_opis']) !== '' ? $v['og_opis'] : $opis;
+    if ($v['slika_share'] !== '')   { $og_slika = ak_url($v['slika_share']); }
+    elseif ($v['slika'] !== '')     { $og_slika = ak_url($v['slika']); }
+    else                            { $og_slika = ak_url('slike/og-slika.jpg'); }
+    $noindex  = $skica;
+}
+?>
 <!doctype html>
 <html lang="hr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#8CC06B">
-<title>Sve vijesti · AK Ivanić-Grad</title>
-<meta name="description" content="Sve vijesti Atletskog kluba Ivanić-Grad: izvještaji s utrka, obavijesti o treninzima i upisima.">
-<link rel="canonical" href="https://ak-ivanic-grad.hr/vijesti.html">
+<title><?= ak_esc($naslov) ?> · AK Ivanić-Grad</title>
+<?php if ($noindex): ?><meta name="robots" content="noindex,nofollow">
+<?php endif; ?>
+<meta name="description" content="<?= ak_esc($opis) ?>">
+<link rel="canonical" href="<?= ak_esc($kanonski) ?>">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta property="og:type" content="website">
+<meta property="og:type" content="article">
 <meta property="og:locale" content="hr_HR">
-<meta property="og:title" content="Sve vijesti · AK Ivanić-Grad">
-<meta property="og:description" content="Izvještaji s utrka, obavijesti o treninzima i upisima.">
-<meta property="og:url" content="https://ak-ivanic-grad.hr/vijesti.html">
-<meta property="og:image" content="https://ak-ivanic-grad.hr/slike/kids-advent-run-2026-share.jpg">
+<meta property="og:title" content="<?= ak_esc($naslov) ?>">
+<meta property="og:description" content="<?= ak_esc($og_opis) ?>">
+<meta property="og:url" content="<?= ak_esc($kanonski) ?>">
+<meta property="og:image" content="<?= ak_esc($og_slika) ?>">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -368,30 +403,6 @@ footer .stripes{display:none}
 }
 @media (max-width:520px){.foot-cta{align-items:stretch}.foot-cta .btn{justify-content:center}}
 
-
-/* ===== POPIS VIJESTI ===== */
-.arhiva{max-width:var(--wrap);margin:0 auto;padding:clamp(30px,5vw,60px) clamp(18px,4vw,40px) 70px}
-.arhiva .sec-head{margin-bottom:30px}
-.arhiva h1{font-size:clamp(1.9rem,4.2vw,3rem);font-weight:800}
-.news-list{display:grid;gap:18px}
-.news-card{display:grid;grid-template-columns:300px 1fr;gap:clamp(20px,3vw,36px);align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden;text-decoration:none;transition:transform .15s ease,box-shadow .15s ease}
-.news-card:hover{transform:translateY(-2px);box-shadow:0 18px 30px -24px rgba(35,59,44,.6)}
-.news-card img{width:100%;height:100%;min-height:240px;object-fit:cover;display:block}
-.news-card .txt{padding:24px 28px 24px 0}
-.news-card.bez-slike{grid-template-columns:1fr;border-left:5px solid var(--orange)}
-.news-card.bez-slike .txt{padding:24px 28px}
-.news-card .when{font:700 italic .76rem/1 var(--f);letter-spacing:.06em;text-transform:uppercase;color:var(--orange)}
-.news-card .tag{font:700 italic .72rem/1 var(--f);letter-spacing:.1em;text-transform:uppercase;color:var(--green-text);margin-left:10px}
-.news-card h3{font-size:clamp(1.2rem,2.2vw,1.6rem);margin:10px 0}
-.news-card p{color:var(--ink-soft);font-size:.96rem;max-width:58ch}
-.news-card .more{display:inline-block;margin-top:14px;font:700 italic .88rem/1 var(--f);text-transform:uppercase;color:var(--orange)}
-.news-card:hover .more{text-decoration:underline}
-@media (max-width:760px){
-  .news-card{grid-template-columns:1fr}
-  .news-card img{min-height:0;aspect-ratio:4/3}
-  .news-card .txt{padding:0 22px 24px}
-}
-
 /* ===== POJEDINAČNA VIJEST ===== */
 .clanak{max-width:780px;margin:0 auto;padding:clamp(30px,5vw,60px) clamp(18px,4vw,40px) 70px}
 .back{display:inline-flex;align-items:center;gap:8px;font:700 italic .85rem/1 var(--f);text-transform:uppercase;color:var(--orange);text-decoration:none;margin-bottom:24px}
@@ -404,6 +415,28 @@ footer .stripes{display:none}
 .clanak p{color:var(--ink-soft);margin-top:14px;font-size:1.03rem}
 .clanak h2{font-size:1.3rem;margin-top:34px}
 .clanak a{color:var(--green-text);font-weight:600}
+
+/* Sadržaj koji dolazi iz uređivača teksta u /admin.
+   Oznake bez klase, da se ne pokvari ručno složen izgled starijih vijesti. */
+.clanak img{max-width:100%;height:auto;border-radius:14px;margin:20px 0 4px;display:block}
+.clanak h3{font-size:1.12rem;margin-top:26px}
+.clanak h4{font-size:1rem;margin-top:22px}
+.clanak ul:not([class]),.clanak ol:not([class]){color:var(--ink-soft);margin-top:14px;padding-left:22px;font-size:1.03rem}
+.clanak ul:not([class]) li,.clanak ol:not([class]) li{margin-top:6px}
+.clanak blockquote{margin:22px 0 0;padding:14px 18px;border-left:4px solid var(--green);background:var(--ground);border-radius:0 12px 12px 0;color:var(--ink-soft)}
+.clanak figure{margin:22px 0 0}
+.clanak figcaption{color:var(--ink-soft);font-size:.88rem;margin-top:8px}
+.clanak hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+.okvir{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--orange);border-radius:16px;padding:22px 24px;margin-top:22px;display:grid;gap:6px}
+.okvir .r{display:grid;grid-template-columns:120px 1fr;gap:12px;font-size:.98rem}
+.okvir .r b{color:var(--forest);font-style:italic;text-transform:uppercase;font-size:.78rem;letter-spacing:.06em;padding-top:3px}
+.okvir .r span{color:var(--ink)}
+ol.dnevni{margin:14px 0 0;padding:0;list-style:none;counter-reset:t;display:grid;gap:10px}
+ol.dnevni li{counter-increment:t;display:grid;grid-template-columns:34px 1fr;gap:12px;color:var(--ink-soft);font-size:1rem}
+ol.dnevni li::before{content:counter(t) ".";font:800 italic 1rem/1.5 var(--f);color:var(--orange)}
+.potpis{margin-top:30px;padding-top:18px;border-top:1px solid var(--line);font-size:.95rem;color:var(--ink-soft)}
+.potpis b{color:var(--ink)}
+@media (max-width:560px){.okvir .r{grid-template-columns:1fr;gap:2px}}
 table.rez{width:100%;border-collapse:collapse;margin-top:14px;font-variant-numeric:tabular-nums;font-size:.98rem}
 table.rez th{text-align:left;padding:10px 8px;border-bottom:2px solid var(--line);font:700 italic .72rem/1.3 var(--f);letter-spacing:.08em;text-transform:uppercase;color:var(--forest)}
 table.rez td{padding:11px 8px;border-bottom:1px solid var(--line);color:var(--ink-soft)}
@@ -429,49 +462,35 @@ table.rez tr.top td:nth-child(3){color:var(--green-text);font-weight:700}
 </svg>
 <nav class="nav" aria-label="Glavna navigacija">
   <div class="wrap">
-    <a class="brand" href="index.html" aria-label="Atletski klub Ivanić-Grad, početna">
+    <a class="brand" href="/" aria-label="Atletski klub Ivanić-Grad, početna">
       <svg><use href="#logo"/></svg>
       <span class="brand-txt"><b>Atletski klub</b><span>Ivanić-Grad</span></span>
     </a>
-    <a class="btn btn-primary" href="index.html#upis">Pridruži se</a>
+    <a class="btn btn-primary" href="/#upis">Pridruži se</a>
   </div>
 </nav>
 
-<main class="arhiva">
-  <a class="back" href="index.html">← Natrag na početnu</a>
-  <div class="sec-head">
-    <p class="eyebrow">Arhiva</p>
-    <h1>Sve <span class="g">vijesti</span> kluba</h1>
-    <p>Izvještaji s utrka, obavijesti o treninzima i upisima te sve ostalo što se tiče našeg kluba.</p>
-  </div>
-  <div class="news-list">
-    <a class="news-card" href="vijest-kids-advent-run-2026.html">
-    <img src="slike/kids-advent-run-2026.jpg" alt="Djeca na prvom Kids Advent Runu na Zelenjaku" width="1100" height="994" loading="lazy" decoding="async">
-    <div class="txt">
-    <span class="when">19. prosinca 2026.</span><span class="tag">Izvještaj s utrke</span>
-    <h3>Prvi Kids Advent Run na Zelenjaku</h3>
-    <p>Više od stotinu prijava za dječju adventsku utrku, zagrijavanje s Djedom Mrazom te diploma i poklon za svako dijete u cilju.</p>
-    <span class="more">Pročitaj cijelu vijest →</span>
-    </div>
-    </a>
-    <a class="news-card bez-slike" href="vijest-skupstina-2026.html">
-    <div class="txt">
-    <span class="when">1. prosinca 2026.</span><span class="tag">Obavijest</span>
-    <h3>Poziv na 1. redovnu Skupštinu Kluba, 18. prosinca</h3>
-    <p>Skupština se održava u petak, 18.12.2026. u 19 sati u Gradskoj pivnici Ivanić-Grad. Osvrnut ćemo se na prvu godinu rada i predstaviti planove za 2027.</p>
-    <span class="more">Pročitaj poziv i dnevni red →</span>
-    </div>
-    </a>
-    <a class="news-card" href="vijest-black-gold-night-run-2026.html">
-    <img src="slike/night-run-2026.jpg" alt="Članovi Atletskog kluba Ivanić-Grad na Black Gold Night Runu" width="506" height="900" loading="lazy" decoding="async">
-    <div class="txt">
-    <span class="when">25. listopada 2026.</span><span class="tag">Izvještaj s utrke</span>
-    <h3>Black Gold Night Run – večer sporta, zajedništva i odličnih rezultata</h3>
-    <p>U nedjelju, 25. listopada, ulicama Ivanić-Grada održano je peto izdanje Black Gold Night Runa. Utrka je privukla gotovo 500 prijava.</p>
-    <span class="more">Pročitaj cijelu vijest →</span>
-    </div>
-    </a>
-  </div>
+<main class="clanak">
+  <a class="back" href="vijesti.html">← Natrag na sve vijesti</a>
+<?php if ($v === null): ?>
+  <h1>Vijest nije pronađena</h1>
+  <p>Ova vijest ne postoji ili je uklonjena. Sve objave nalaze se u <a href="vijesti.html">arhivi vijesti</a>.</p>
+<?php else: ?>
+<?php if ($skica): ?>
+  <p class="potpis"><b>Ovo je skica.</b> Vijest još nije objavljena i vide je samo prijavljeni urednici.</p>
+<?php endif; ?>
+  <div class="meta"><span class="when"><?= ak_esc(ak_date_long($v['datum'])) ?></span><span class="tag"><?= ak_esc($v['oznaka']) ?></span></div>
+  <h1><?= ak_esc($v['naslov']) ?></h1>
+<?php if ($v['slika'] !== ''): ?>
+
+  <img class="foto" src="<?= ak_esc($v['slika']) ?>" alt="<?= ak_esc($v['slika_alt']) ?>"<?php
+    if ($v['slika_w'] > 0 && $v['slika_h'] > 0) {
+        echo ' width="' . $v['slika_w'] . '" height="' . $v['slika_h'] . '"';
+    } ?> decoding="async">
+<?php endif; ?>
+
+  <?= $v['tekst'] ?>
+<?php endif; ?>
 </main>
 
 <footer>
@@ -479,7 +498,7 @@ table.rez tr.top td:nth-child(3){color:var(--green-text);font-weight:700}
     <div class="foot">
       <div><h4>Treninzi</h4><p>Sportski park Zelenjak<br>Ivanić-Grad</p></div>
       <div><h4>Kontakt</h4><p><a href="mailto:atletski.klub.ivanic@gmail.com">atletski.klub.ivanic@gmail.com</a><br><a href="tel:+385989684016">+385 98 968 4016</a></p></div>
-      <div><h4>Stranica</h4><p><a href="index.html">Početna</a><br><a href="vijesti.html">Sve vijesti</a><br><a href="izjava-o-privatnosti.html">Izjava o privatnosti</a></p></div>
+      <div><h4>Stranica</h4><p><a href="/">Početna</a><br><a href="vijesti.html">Sve vijesti</a><br><a href="izjava-o-privatnosti.html">Izjava o privatnosti</a></p></div>
       <div><h4>Prati nas</h4><p><a href="https://www.instagram.com/ak_ivanic_grad/">Instagram @ak_ivanic_grad</a><br><a href="https://www.facebook.com/people/Atletski-klub-Ivani%C4%87-Grad/61577517543701/">Facebook: Atletski klub Ivanić-Grad</a></p></div>
     </div>
     <div class="foot-bottom"><span>© 2026. Atletski klub Ivanić-Grad</span><span>Izrada stranice: <b>Saaspedia d.o.o.</b></span></div>

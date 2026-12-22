@@ -1,21 +1,26 @@
+<?php
+/* Arhiva svih vijesti. Dostupna na /vijesti.html (vidi .htaccess). */
+require __DIR__ . '/inc/bootstrap.php';
+$sve = ak_news_public();
+?>
 <!doctype html>
 <html lang="hr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#8CC06B">
-<title>Poziv na 1. redovnu Skupštinu Atletskog kluba Ivanić-Grad · AK Ivanić-Grad</title>
-<meta name="description" content="1. redovna Skupština Atletskog kluba Ivanić-Grad održat će se u petak, 18. prosinca 2026. u 19 sati u Gradskoj pivnici Ivanić-Grad.">
-<link rel="canonical" href="https://ak-ivanic-grad.hr/vijest-skupstina-2026.html">
+<title>Sve vijesti · AK Ivanić-Grad</title>
+<meta name="description" content="Sve vijesti Atletskog kluba Ivanić-Grad: izvještaji s utrka, obavijesti o treninzima i upisima.">
+<link rel="canonical" href="https://ak-ivanic-grad.hr/vijesti.html">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta property="og:type" content="article">
+<meta property="og:type" content="website">
 <meta property="og:locale" content="hr_HR">
-<meta property="og:title" content="Poziv na 1. redovnu Skupštinu Atletskog kluba Ivanić-Grad">
-<meta property="og:description" content="Petak, 18. prosinca 2026. u 19 sati, Gradska pivnica Ivanić-Grad, Savska ulica 15.">
-<meta property="og:url" content="https://ak-ivanic-grad.hr/vijest-skupstina-2026.html">
-<meta property="og:image" content="https://ak-ivanic-grad.hr/slike/og-slika.jpg">
+<meta property="og:title" content="Sve vijesti · AK Ivanić-Grad">
+<meta property="og:description" content="Izvještaji s utrka, obavijesti o treninzima i upisima.">
+<meta property="og:url" content="https://ak-ivanic-grad.hr/vijesti.html">
+<meta property="og:image" content="https://ak-ivanic-grad.hr/slike/kids-advent-run-2026-share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -368,6 +373,30 @@ footer .stripes{display:none}
 }
 @media (max-width:520px){.foot-cta{align-items:stretch}.foot-cta .btn{justify-content:center}}
 
+
+/* ===== POPIS VIJESTI ===== */
+.arhiva{max-width:var(--wrap);margin:0 auto;padding:clamp(30px,5vw,60px) clamp(18px,4vw,40px) 70px}
+.arhiva .sec-head{margin-bottom:30px}
+.arhiva h1{font-size:clamp(1.9rem,4.2vw,3rem);font-weight:800}
+.news-list{display:grid;gap:18px}
+.news-card{display:grid;grid-template-columns:300px 1fr;gap:clamp(20px,3vw,36px);align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden;text-decoration:none;transition:transform .15s ease,box-shadow .15s ease}
+.news-card:hover{transform:translateY(-2px);box-shadow:0 18px 30px -24px rgba(35,59,44,.6)}
+.news-card img{width:100%;height:100%;min-height:240px;object-fit:cover;display:block}
+.news-card .txt{padding:24px 28px 24px 0}
+.news-card.bez-slike{grid-template-columns:1fr;border-left:5px solid var(--orange)}
+.news-card.bez-slike .txt{padding:24px 28px}
+.news-card .when{font:700 italic .76rem/1 var(--f);letter-spacing:.06em;text-transform:uppercase;color:var(--orange)}
+.news-card .tag{font:700 italic .72rem/1 var(--f);letter-spacing:.1em;text-transform:uppercase;color:var(--green-text);margin-left:10px}
+.news-card h3{font-size:clamp(1.2rem,2.2vw,1.6rem);margin:10px 0}
+.news-card p{color:var(--ink-soft);font-size:.96rem;max-width:58ch}
+.news-card .more{display:inline-block;margin-top:14px;font:700 italic .88rem/1 var(--f);text-transform:uppercase;color:var(--orange)}
+.news-card:hover .more{text-decoration:underline}
+@media (max-width:760px){
+  .news-card{grid-template-columns:1fr}
+  .news-card img{min-height:0;aspect-ratio:4/3}
+  .news-card .txt{padding:0 22px 24px}
+}
+
 /* ===== POJEDINAČNA VIJEST ===== */
 .clanak{max-width:780px;margin:0 auto;padding:clamp(30px,5vw,60px) clamp(18px,4vw,40px) 70px}
 .back{display:inline-flex;align-items:center;gap:8px;font:700 italic .85rem/1 var(--f);text-transform:uppercase;color:var(--orange);text-decoration:none;margin-bottom:24px}
@@ -380,16 +409,6 @@ footer .stripes{display:none}
 .clanak p{color:var(--ink-soft);margin-top:14px;font-size:1.03rem}
 .clanak h2{font-size:1.3rem;margin-top:34px}
 .clanak a{color:var(--green-text);font-weight:600}
-.okvir{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--orange);border-radius:16px;padding:22px 24px;margin-top:22px;display:grid;gap:6px}
-.okvir .r{display:grid;grid-template-columns:120px 1fr;gap:12px;font-size:.98rem}
-.okvir .r b{color:var(--forest);font-style:italic;text-transform:uppercase;font-size:.78rem;letter-spacing:.06em;padding-top:3px}
-.okvir .r span{color:var(--ink)}
-ol.dnevni{margin:14px 0 0;padding:0;list-style:none;counter-reset:t;display:grid;gap:10px}
-ol.dnevni li{counter-increment:t;display:grid;grid-template-columns:34px 1fr;gap:12px;color:var(--ink-soft);font-size:1rem}
-ol.dnevni li::before{content:counter(t) ".";font:800 italic 1rem/1.5 var(--f);color:var(--orange)}
-.potpis{margin-top:30px;padding-top:18px;border-top:1px solid var(--line);font-size:.95rem;color:var(--ink-soft)}
-.potpis b{color:var(--ink)}
-@media (max-width:560px){.okvir .r{grid-template-columns:1fr;gap:2px}}
 table.rez{width:100%;border-collapse:collapse;margin-top:14px;font-variant-numeric:tabular-nums;font-size:.98rem}
 table.rez th{text-align:left;padding:10px 8px;border-bottom:2px solid var(--line);font:700 italic .72rem/1.3 var(--f);letter-spacing:.08em;text-transform:uppercase;color:var(--forest)}
 table.rez td{padding:11px 8px;border-bottom:1px solid var(--line);color:var(--ink-soft)}
@@ -415,51 +434,29 @@ table.rez tr.top td:nth-child(3){color:var(--green-text);font-weight:700}
 </svg>
 <nav class="nav" aria-label="Glavna navigacija">
   <div class="wrap">
-    <a class="brand" href="index.html" aria-label="Atletski klub Ivanić-Grad, početna">
+    <a class="brand" href="/" aria-label="Atletski klub Ivanić-Grad, početna">
       <svg><use href="#logo"/></svg>
       <span class="brand-txt"><b>Atletski klub</b><span>Ivanić-Grad</span></span>
     </a>
-    <a class="btn btn-primary" href="index.html#upis">Pridruži se</a>
+    <a class="btn btn-primary" href="/#upis">Pridruži se</a>
   </div>
 </nav>
 
-<main class="clanak">
-  <a class="back" href="vijesti.html">← Natrag na sve vijesti</a>
-  <div class="meta"><span class="when">1. prosinca 2026.</span><span class="tag">Obavijest</span></div>
-  <h1>Poziv na 1. redovnu Skupštinu Atletskog kluba Ivanić-Grad</h1>
-
-  <div class="okvir">
-    <div class="r"><b>Kada</b><span>Petak, 18. prosinca 2026. u 19 sati</span></div>
-    <div class="r"><b>Gdje</b><span>Gradska pivnica Ivanić-Grad, Savska ulica 15, Ivanić-Grad</span></div>
-    <div class="r"><b>Prijava</b><span><a href="mailto:atletski.klub.ivanic@gmail.com?subject=Potvrda%20dolaska%20na%20Skup%C5%A1tinu%2018.12.2026.">atletski.klub.ivanic@gmail.com</a></span></div>
+<main class="arhiva">
+  <a class="back" href="/">← Natrag na početnu</a>
+  <div class="sec-head">
+    <p class="eyebrow">Arhiva</p>
+    <h1>Sve <span class="g">vijesti</span> kluba</h1>
+    <p>Izvještaji s utrka, obavijesti o treninzima i upisima te sve ostalo što se tiče našeg kluba.</p>
   </div>
-
-  <p>Poštovane članice i članovi,</p>
-
-  <p>pozivamo Vas na 1. redovnu Skupštinu Atletskog kluba Ivanić-Grad, koja će se održati u petak, 18.12.2026. godine, s početkom u 19 sati, u Gradskoj pivnici Ivanić-Grad, Savska ulica 15, Ivanić-Grad.</p>
-
-  <p>Na Skupštini ćemo se osvrnuti na prvu godinu djelovanja Kluba, predstaviti ostvarene aktivnosti i rezultate te planove i ciljeve za 2027. godinu.</p>
-
-  <h2>Prijedlog dnevnog reda</h2>
-  <ol class="dnevni">
-    <li>Otvaranje Skupštine, utvrđivanje kvoruma te izbor zapisničara i ovjerovitelja zapisnika</li>
-    <li>Usvajanje dnevnog reda</li>
-    <li>Razmatranje i usvajanje Izvješća o radu Kluba za 2026. godinu</li>
-    <li>Razmatranje preliminarnog financijskog pregleda poslovanja Kluba za 2026. godinu</li>
-    <li>Razmatranje i usvajanje Plana rada i financijskog plana Kluba za 2027. godinu</li>
-    <li>Razno</li>
-  </ol>
-
-  <p>Nakon završetka službenog dijela predviđeno je kratko neformalno druženje članova Kluba.</p>
-
-  <p>Molimo Vas da svoj dolazak potvrdite na <a href="mailto:atletski.klub.ivanic@gmail.com?subject=Potvrda%20dolaska%20na%20Skup%C5%A1tinu%2018.12.2026.">atletski.klub.ivanic@gmail.com</a>, radi lakše organizacije.</p>
-
-  <p>Veselimo se zajedničkom osvrtu na našu prvu godinu rada i planiranju daljnjeg razvoja Kluba!</p>
-
-  <p class="potpis">Srdačan pozdrav,<br>
-  <b>Petra Erent</b><br>
-  Predsjednica<br>
-  Graberje Ivanićko, 1.12.2026.</p>
+  <div class="news-list">
+<?php if (!$sve): ?>
+    <p>Trenutačno nema objavljenih vijesti.</p>
+<?php endif; ?>
+<?php foreach ($sve as $n): ?>
+    <?= ak_card($n) ?>
+<?php endforeach; ?>
+  </div>
 </main>
 
 <footer>
@@ -467,7 +464,7 @@ table.rez tr.top td:nth-child(3){color:var(--green-text);font-weight:700}
     <div class="foot">
       <div><h4>Treninzi</h4><p>Sportski park Zelenjak<br>Ivanić-Grad</p></div>
       <div><h4>Kontakt</h4><p><a href="mailto:atletski.klub.ivanic@gmail.com">atletski.klub.ivanic@gmail.com</a><br><a href="tel:+385989684016">+385 98 968 4016</a></p></div>
-      <div><h4>Stranica</h4><p><a href="index.html">Početna</a><br><a href="vijesti.html">Sve vijesti</a><br><a href="izjava-o-privatnosti.html">Izjava o privatnosti</a></p></div>
+      <div><h4>Stranica</h4><p><a href="/">Početna</a><br><a href="vijesti.html">Sve vijesti</a><br><a href="izjava-o-privatnosti.html">Izjava o privatnosti</a></p></div>
       <div><h4>Prati nas</h4><p><a href="https://www.instagram.com/ak_ivanic_grad/">Instagram @ak_ivanic_grad</a><br><a href="https://www.facebook.com/people/Atletski-klub-Ivani%C4%87-Grad/61577517543701/">Facebook: Atletski klub Ivanić-Grad</a></p></div>
     </div>
     <div class="foot-bottom"><span>© 2026. Atletski klub Ivanić-Grad</span><span>Izrada stranice: <b>Saaspedia d.o.o.</b></span></div>

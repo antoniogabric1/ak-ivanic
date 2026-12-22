@@ -25,3 +25,40 @@
     Deny from all
   </Files>
 </IfModule>
+
+# --- Vijesti dolaze iz PHP-a, ali adrese ostaju potpuno iste ---
+# /vijesti.html i /vijest-<nesto>.html i dalje rade, samo ih sada
+# sastavlja PHP iz data/vijesti.json umjesto da su ručno pisane datoteke.
+DirectoryIndex index.php index.html
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Mape s podacima i funkcijama nisu dostupne preko preglednika
+  RewriteRule ^(data|inc)/ - [F,L]
+
+  # U mapi sa slikama se ništa ne smije izvršavati
+  RewriteRule ^slike/.*\.(php|phtml|phar|php[0-9]|pl|py|cgi|sh)$ - [F,L]
+
+  # Pojedinačna vijest
+  RewriteRule ^vijest-([a-z0-9][a-z0-9-]*)\.html$ vijest.php?slug=$1 [L]
+  RewriteRule ^vijest-.*\.html$ vijest.php [L]
+
+  # Arhiva vijesti
+  RewriteRule ^vijesti\.html$ vijesti.php [L]
+
+  # Stara adresa naslovnice vodi na naslovnicu
+  RewriteRule ^index\.html$ / [R=301,L]
+</IfModule>
+
+# Upute za uređivanje nisu za javnost
+<FilesMatch "\.md$">
+  Require all denied
+</FilesMatch>
+<IfModule !mod_authz_core.c>
+  <FilesMatch "\.md$">
+    Order allow,deny
+    Deny from all
+  </FilesMatch>
+</IfModule>
