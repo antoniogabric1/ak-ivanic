@@ -1,3 +1,8 @@
+<?php
+/* Naslovnica. Dvije najnovije vijesti dolaze iz data/vijesti.json. */
+require __DIR__ . '/inc/bootstrap.php';
+$najnovije = array_slice(ak_news_public(), 0, 2);
+?>
 <!doctype html>
 <html lang="hr">
 <head>
@@ -640,24 +645,9 @@ footer .stripes{display:none}
       </div>
     </div>
     <div class="news-list">
-      <a class="news-card" href="vijest-kids-advent-run-2026.html">
-      <img src="slike/kids-advent-run-2026.jpg" alt="Djeca na prvom Kids Advent Runu na Zelenjaku" width="1100" height="994" loading="lazy" decoding="async">
-      <div class="txt">
-      <span class="when">19. prosinca 2026.</span><span class="tag">Izvještaj s utrke</span>
-      <h3>Prvi Kids Advent Run na Zelenjaku</h3>
-      <p>Više od stotinu prijava za dječju adventsku utrku, zagrijavanje s Djedom Mrazom te diploma i poklon za svako dijete u cilju.</p>
-      <span class="more">Pročitaj cijelu vijest →</span>
-      </div>
-      </a>
-      <a class="news-card" href="vijest-black-gold-night-run-2026.html">
-      <img src="slike/night-run-2026.jpg" alt="Članovi Atletskog kluba Ivanić-Grad na Black Gold Night Runu" width="506" height="900" loading="lazy" decoding="async">
-      <div class="txt">
-      <span class="when">25. listopada 2026.</span><span class="tag">Izvještaj s utrke</span>
-      <h3>Black Gold Night Run – večer sporta, zajedništva i odličnih rezultata</h3>
-      <p>U nedjelju, 25. listopada, ulicama Ivanić-Grada održano je peto izdanje Black Gold Night Runa. Utrka je privukla gotovo 500 prijava.</p>
-      <span class="more">Pročitaj cijelu vijest →</span>
-      </div>
-      </a>
+<?php foreach ($najnovije as $n): ?>
+      <?= ak_card($n) ?>
+<?php endforeach; ?>
     </div>
     <p class="news-sve"><a href="vijesti.html">Sve vijesti →</a></p>
   </div>

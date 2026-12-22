@@ -1,3 +1,14 @@
 .DS_Store
 _arhiva/
 *.zip
+
+# --- Sadržaj koji nastaje na serveru, u /admin ---
+# Ovo NIKAD ne ulazi u git. Zato deploy ne može prebrisati ni obrisati
+# vijesti koje je Bruno objavio, ni fotografije koje je dodao.
+data/vijesti.json
+data/vijesti.json.tmp
+data/auth.php
+data/auth.php.tmp
+data/prijave.json
+slike/vijesti/*
+!slike/vijesti/.htaccess
